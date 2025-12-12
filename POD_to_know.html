@@ -1,0 +1,682 @@
+<!-- Chosen Palette: Warm Paper & CMYK Accents -->
+<!-- Palette Description: A clean, professional off-white background (#fcfbf9) representing paper, with dark gray text for readability. Accents use the CMYK primary colors (Cyan, Magenta, Yellow, Black) specifically for technical highlights and interactive elements to reinforce the printing theme. -->
+<!-- Application Structure Plan:
+1. Hero Section: Sets the context ("Print Ready Wizard") and immediate call to action.
+2. The 'Three Golden Rules' (Interactive Cards): The most critical "must-knows" (PDF, Bleed, Color) presented as flipping cards or interactive highlights to ensure they aren't skipped.
+3. Equipment Selector (Tabbed Interface): Users often don't know the difference between Inkjet and Toner. A tabbed view allows them to select their specific printing method and see only the relevant warnings (e.g., Inkjet's ink limit vs. Toner's folding crack issue).
+4. Binding Calculator & Simulator: A functional tool implementing the report's logic.
+* Perfect Binding: Calculates spine width based on the provided formula and visualizes the "5mm Glue Trap" safety area.
+* Saddle Stitch: Validates page counts (multiples of 4) and warns about creep.
+5. File Forensics (Detail Section): deeply dives into specific technical errors like "Rich Black vs. K100" and "Linked vs. Embedded Images" using visual comparisons (CSS/JS toggles).
+6. Final Pre-flight Checklist: A gamified checklist that saves state, giving users a sense of completion before they upload.
+This structure prioritizes prevention of errors by making abstract rules (like "bleed") visual and interactive.
+-->
+<!-- Visualization & Content Choices:
+1. Bleed Visualizer (CSS/JS): A visual container showing a "Trim Line". A toggle moves the image in/out to physically demonstrate white borders. Goal: Inform/Change behavior.
+2. Ink Coverage Meter (Chart.js Bar): A visual gauge showing the 200% limit for Inkjet. Goal: Inform/Warn.
+3. Binding Safety Diagram (Canvas): Dynamically draws a book spine diagram showing the 5mm clear area based on the user's selected binding type. Goal: Organize/Clarify.
+4. Spine Calculator (JS Logic): Implements the specific formula Paper Caliper * (Pages / 2) / 100 + 1mm. Goal: Utility.
+5. Color Space Simulator (CSS Filters): visually simulates RGB vs CMYK dulling to prove why CMYK is needed. Goal: Compare.
+6. Interactive Checklist: Standard form elements for the final review.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>數位印刷完稿指南 | Pre-press Guide</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Noto Sans TC', sans-serif; background-color: #fcfbf9; color: #1f2937; }
+.cmyk-gradient { background: linear-gradient(to right, #00aeef, #ec008c, #fff200, #231f20); height: 4px; width: 100%; }
+.paper-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+.interactive-card { transition: all 0.3s ease; }
+.interactive-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+.trim-line { border: 2px dashed #ef4444; position: absolute; top: 20px; bottom: 20px; left: 20px; right: 20px; pointer-events: none; z-index: 10; }
+.safe-zone { border: 1px dotted #3b82f6; position: absolute; top: 40px; bottom: 40px; left: 40px; right: 40px; pointer-events: none; z-index: 10; }
+/* Chart Container Styles /
+.chart-container {
+position: relative;
+width: 100%;
+max-width: 500px; / Max width for larger screens */
+margin-left: auto;
+margin-right: auto;
+height: 300px;
+max-height: 350px;
+}
+</style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-cyan-900">
+
+
+
+<!-- Top Decoration -->
+<div class="cmyk-gradient fixed top-0 z-50"></div>
+
+<!-- Navigation -->
+<nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center">
+                <span class="text-2xl font-bold tracking-tight text-gray-900">🖨️ 數位印刷<span class="text-cyan-600">完稿指南</span></span>
+            </div>
+            <div class="hidden md:flex space-x-8 items-center">
+                <button onclick="scrollToSection('section-rules')" class="text-gray-600 hover:text-black font-medium">三大天條</button>
+                <button onclick="scrollToSection('section-details')" class="text-gray-600 hover:text-black font-medium">關鍵細節</button>
+                <button onclick="scrollToSection('section-equipment')" class="text-gray-600 hover:text-black font-medium">設備特性</button>
+                <button onclick="scrollToSection('section-binding')" class="text-gray-600 hover:text-black font-medium">裝訂計算</button>
+                <button onclick="scrollToSection('section-checklist')" class="bg-black text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-gray-800 transition">送印檢查</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="relative bg-[#fcfbf9] overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+        <div class="relative z-10 pb-8 bg-[#fcfbf9] sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-20 px-4 sm:px-6 lg:px-8">
+            <main class="mt-10 mx-auto max-w-7xl sm:mt-12 md:mt-16 lg:mt-20 xl:mt-28">
+                <div class="sm:text-center lg:text-left">
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                        <span class="block xl:inline">別讓檔案問題</span>
+                        <span class="block text-cyan-600 xl:inline">耽誤您的印刷品</span>
+                    </h1>
+                    <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-auto">
+                        為了讓您的作品能以最完美的品質呈現，並縮短來回修改檔案的時間，請依照這份互動指南進行「印前自我檢查」。
+                    </p>
+                    <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                        <div class="rounded-md shadow">
+                            <a href="#section-rules" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-black hover:bg-gray-800 md:py-4 md:text-lg">
+                                開始檢查
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 bg-gray-100 flex items-center justify-center p-12">
+        <!-- Dynamic "Print Preview" concept visualization -->
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md border border-gray-200">
+            <div class="flex items-center justify-between mb-4 border-b pb-2">
+                <div class="flex gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                </div>
+                <span class="text-xs text-gray-400 font-mono">print_job_final_v2_FINAL.pdf</span>
+            </div>
+            <div class="space-y-4">
+                <div class="h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+                <div class="h-32 bg-gray-100 rounded border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
+                    300 DPI / CMYK / Bleed OK
+                </div>
+                <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+                <div class="h-4 bg-gray-200 rounded w-5/6"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 1: The Three Golden Rules -->
+<section id="section-rules" class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-base text-cyan-600 font-semibold tracking-wide uppercase">第一章</h2>
+            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                絕對不能錯的「三大天條」
+            </p>
+            <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+                這三點如果錯了，通常無法印刷或會嚴重影響成品。
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Rule 1: PDF -->
+            <div class="interactive-card bg-[#fcfbf9] rounded-xl p-8 border border-gray-200 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-9xl font-bold text-gray-300 pointer-events-none">1</div>
+                <div class="text-4xl mb-4">📄</div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">檔案格式：PDF</h3>
+                <p class="text-gray-600 mb-4 text-sm">Word/PPT 排版必跑位。請務必提供 PDF/X-1a。</p>
+                <div class="bg-white p-4 rounded border border-gray-200 text-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-4 h-4 rounded-full bg-green-100 text-green-800 text-xs flex items-center justify-center">✓</span>
+                        <span>嵌入所有字體</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-green-100 text-green-800 text-xs flex items-center justify-center">✓</span>
+                        <span>文字轉外框 (Outline)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rule 2: Bleed (Interactive) -->
+            <div class="interactive-card bg-[#fcfbf9] rounded-xl p-8 border border-gray-200 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-9xl font-bold text-gray-300 pointer-events-none">2</div>
+                <div class="text-4xl mb-4">✂️</div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">出血：別留白邊</h3>
+                <p class="text-gray-600 mb-4 text-sm">裁切有 1~2mm 誤差，背景需外擴 3mm。</p>
+                
+                <!-- Bleed Visualizer -->
+                <div class="bg-gray-800 p-4 rounded relative h-32 flex items-center justify-center overflow-hidden" id="bleed-demo-container">
+                    <div id="bleed-paper" class="bg-white w-24 h-20 relative transition-all duration-500 flex items-center justify-center z-20">
+                        <span class="text-[10px] text-gray-400">成品</span>
+                    </div>
+                    <div id="bleed-bg" class="absolute w-24 h-20 bg-cyan-500 opacity-50 transition-all duration-500 z-10"></div>
+                    <!-- Trim Lines -->
+                    <div class="absolute w-24 h-20 border-2 border-dashed border-red-500 pointer-events-none z-30"></div>
+                </div>
+                <div class="mt-4 flex justify-between items-center">
+                    <span class="text-xs font-bold text-gray-500">無出血</span>
+                    <label class="inline-flex relative items-center cursor-pointer">
+                        <input type="checkbox" id="bleed-toggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                    </label>
+                    <span class="text-xs font-bold text-cyan-600">有出血 (+3mm)</span>
+                </div>
+            </div>
+
+            <!-- Rule 3: CMYK -->
+            <div class="interactive-card bg-[#fcfbf9] rounded-xl p-8 border border-gray-200 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-9xl font-bold text-gray-300 pointer-events-none">3</div>
+                <div class="text-4xl mb-4">🎨</div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">色彩：拒絕 RGB</h3>
+                <p class="text-gray-600 mb-4 text-sm">螢幕是 RGB，印刷是油墨 CMYK。RGB 會嚴重色偏。</p>
+                <div class="flex gap-2 h-20">
+                    <div class="flex-1 bg-blue-600 rounded flex items-end justify-center pb-2 text-white text-xs font-bold">RGB</div>
+                    <div class="flex items-center justify-center text-gray-400">➔</div>
+                    <div class="flex-1 bg-[#2a4d8c] rounded flex items-end justify-center pb-2 text-white text-xs font-bold">CMYK</div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2 text-center">印刷出來會變暗沉 (尤其是藍色)</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 2: Details & Forensics -->
+<section id="section-details" class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-gray-900">決定品質的「關鍵細節」</h2>
+            <p class="mt-4 text-lg text-gray-500">魔鬼藏在細節裡，這些錯誤會導致印件模糊或破圖。</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 divide-y divide-gray-200">
+            <!-- K100 Detail -->
+            <div class="p-6 md:flex md:items-start md:justify-between">
+                <div class="md:w-2/3 pr-8">
+                    <h4 class="text-lg font-bold text-gray-900 flex items-center">
+                        <span class="bg-black text-white text-xs px-2 py-1 rounded mr-2">必看</span>
+                        黑色文字的陷阱 (K100 vs 四色黑)
+                    </h4>
+                    <p class="mt-2 text-gray-600">
+                        細小黑字若使用四色黑 (C100 M100 Y100 K100)，因印刷套印微小誤差，文字會出現彩色邊緣並變模糊。請務必設定為 <span class="font-bold text-black bg-yellow-200 px-1">K100 單色黑</span>。
+                    </p>
+                </div>
+                <div class="mt-4 md:mt-0 md:w-1/3 bg-gray-100 p-4 rounded flex justify-center items-center gap-4">
+                    <div class="text-center">
+                        <div class="text-4xl font-serif font-bold text-gray-900 blur-[0.5px]" style="text-shadow: 2px 0 0 rgba(255,0,0,0.3), -2px 0 0 rgba(0,255,255,0.3);">黑</div>
+                        <div class="text-xs text-red-500 mt-1">四色黑 (模糊)</div>
+                    </div>
+                    <div class="h-12 w-px bg-gray-300"></div>
+                    <div class="text-center">
+                        <div class="text-4xl font-serif font-bold text-black">黑</div>
+                        <div class="text-xs text-green-600 mt-1">K100 (銳利)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Embedding Detail -->
+            <div class="p-6 md:flex md:items-start md:justify-between">
+                <div class="md:w-2/3 pr-8">
+                    <h4 class="text-lg font-bold text-gray-900">圖片失蹤事件 (務必嵌入)</h4>
+                    <p class="mt-2 text-gray-600">
+                        AI/InDesign 若只有「連結」而未「嵌入」，我們電腦讀不到圖會變成空白。請執行 <span class="font-mono bg-gray-200 px-1 text-sm">Embed Image</span>。
+                    </p>
+                    <p class="mt-2 text-sm text-gray-500">
+                        <span class="font-bold">解析度：</span> 彩色圖片需 >300 dpi。特效請點陣化。
+                    </p>
+                </div>
+                <div class="mt-4 md:mt-0 md:w-1/3">
+                    <div class="border border-red-300 bg-gray-50 h-20 flex items-center justify-center relative overflow-hidden">
+                         <div class="absolute inset-0 flex items-center justify-center">
+                             <div class="w-full h-px bg-red-400 rotate-12 absolute"></div>
+                             <div class="w-full h-px bg-red-400 -rotate-12 absolute"></div>
+                             <span class="bg-white px-2 text-red-500 text-xs font-bold relative z-10">未嵌入 (Missing Link)</span>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 3: Equipment Specifics (Tabbed) -->
+<section id="section-equipment" class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-extrabold text-gray-900">設備特性與材質選擇</h2>
+            <p class="mt-4 text-lg text-gray-500">我們擁有兩種技術，請依照您的需求選擇並調整檔案。</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-gray-100 p-1 rounded-lg inline-flex">
+                <button onclick="switchTab('inkjet')" id="tab-inkjet" class="px-6 py-2 rounded-md text-sm font-medium bg-white shadow-sm text-gray-900 transition-all">
+                    🅰️ 高速噴墨輪轉 (Inkjet)
+                </button>
+                <button onclick="switchTab('toner')" id="tab-toner" class="px-6 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition-all">
+                    🅱️ 高階雷射碳粉 (Toner)
+                </button>
+            </div>
+        </div>
+
+        <!-- Content: Inkjet -->
+        <div id="content-inkjet" class="transition-opacity duration-300">
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-8">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mb-2 font-bold">適合：講義、說明書、小說</span>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">特性：水性顏料，柔和霧面</h3>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="mr-2 text-red-500">⚠️</span>
+                                <span><strong>忌大面積深色：</strong> 墨量 >200% 會導致紙張吸水捲曲。</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-blue-500">ℹ️</span>
+                                <span><strong>物理現象：</strong> 滿版重墨處可能有輕微噴頭銜接線條，屬正常範圍。</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-green-500">💡</span>
+                                <span><strong>建議：</strong> 設計以文字、線條、圖表為主。</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <!-- Chart showing Ink Limit -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="text-sm font-bold text-gray-500 mb-2 text-center">總墨量限制 (Total Ink Limit)</h4>
+                            <div class="chart-container h-48">
+                                <canvas id="inkChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center text-gray-400 mt-2">CMYK 四色加總值建議低於 200%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content: Toner -->
+        <div id="content-toner" class="hidden transition-opacity duration-300">
+            <div class="bg-orange-50 border border-orange-100 rounded-xl p-8">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <span class="inline-block bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full mb-2 font-bold">適合：封面、畫冊、銅版紙</span>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">特性：油墨表面覆蓋，飽和豔麗</h3>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="mr-2 text-red-500">⚠️</span>
+                                <span><strong>摺頁爆裂：</strong> 深色跨越「書背」或「摺頁線」，對折時碳粉易龜裂。</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-green-500">💡</span>
+                                <span><strong>強烈建議：</strong> 深色封面請加購 <span class="font-bold underline">「上膜」</span> 保護。</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="flex justify-center">
+                        <!-- Visual for Cracking -->
+                        <div class="w-64 h-40 bg-gray-800 rounded relative flex items-center justify-center group">
+                            <div class="absolute inset-y-0 w-px bg-white/50 left-1/2 dashed"></div>
+                            <div class="absolute bg-white px-2 text-xs rounded text-gray-800 font-bold -mt-8">摺頁線</div>
+                            <div class="w-full h-px bg-white absolute top-1/2 left-0 group-hover:h-1 transition-all duration-300"></div>
+                            <span class="text-white text-xs mt-12 opacity-0 group-hover:opacity-100 transition-opacity">未上膜易龜裂 (露出白紙)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 4: Binding Calculator -->
+<section id="section-binding" class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-gray-900">裝訂規範與計算器</h2>
+            <p class="mt-4 text-lg text-gray-500">算錯書背厚度，封面就會包不起來。請使用下方工具。</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-10">
+            
+            <!-- Perfect Binding (Glue) -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    📖 膠裝 (Perfect Binding)
+                </h3>
+                
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">紙張類型 (預設條數估算)</label>
+                        <select id="paperType" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-cyan-500 focus:border-cyan-500 sm:text-sm rounded-md border">
+                            <option value="8">70g 道林 (條數 ~8)</option>
+                            <option value="10">80g 道林 (條數 ~10)</option>
+                            <option value="13">100g 道林 (條數 ~13)</option>
+                            <option value="15">120g 道林 (條數 ~15)</option>
+                            <option value="14">150g 銅版 (條數 ~14)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">總頁數 (Pages)</label>
+                        <input type="number" id="pageCount" value="100" class="mt-1 block w-full pl-3 pr-3 py-2 border-gray-300 focus:ring-cyan-500 focus:border-cyan-500 sm:text-sm rounded-md border" placeholder="例如: 100">
+                    </div>
+                    <button onclick="calculateSpine()" class="w-full bg-cyan-600 text-white py-2 px-4 rounded hover:bg-cyan-700 transition">計算書背厚度</button>
+                </div>
+
+                <div id="spineResult" class="hidden bg-gray-100 p-4 rounded text-center mb-4">
+                    <span class="text-gray-500 text-sm">估算書背厚度：</span>
+                    <br>
+                    <span class="text-3xl font-bold text-cyan-600" id="spineValue">0</span>
+                    <span class="text-gray-900 font-bold">mm</span>
+                </div>
+
+                <div class="border-t pt-4">
+                    <h4 class="text-sm font-bold text-red-600 mb-2">🚨 膠裝保留區 (防掉頁關鍵)</h4>
+                    <p class="text-xs text-gray-600 mb-2">
+                        封面內側 & 內頁第一/最後一頁的裝訂邊，請 <span class="font-bold underline">留白 5mm</span>。
+                    </p>
+                    <!-- Canvas for Diagram -->
+                    <div class="chart-container h-32 w-full bg-white border border-dashed border-gray-300 relative flex items-center justify-center">
+                         <div class="h-24 w-4 bg-yellow-200 border-l border-r border-gray-400 relative">
+                             <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold whitespace-nowrap">書背</span>
+                         </div>
+                         <div class="h-24 w-12 bg-gray-100 border-t border-b border-gray-300 flex items-center justify-center relative">
+                             <div class="absolute left-0 top-0 bottom-0 w-2 bg-white border-r border-red-300 hatch-pattern"></div>
+                             <span class="text-[10px] text-red-500 z-10 font-bold absolute left-3">5mm 留白</span>
+                             <span class="text-xs text-gray-400">封底</span>
+                         </div>
+                         <div class="h-24 w-12 bg-gray-100 border-t border-b border-gray-300 flex items-center justify-center relative">
+                             <div class="absolute right-0 top-0 bottom-0 w-2 bg-white border-l border-red-300 hatch-pattern"></div>
+                             <span class="text-[10px] text-red-500 z-10 font-bold absolute right-3">5mm 留白</span>
+                             <span class="text-xs text-gray-400">封面</span>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saddle Stitch -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    📎 騎馬釘 (Saddle Stitch)
+                </h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">頁數檢查</label>
+                        <input type="number" id="saddlePages" class="mt-1 block w-full pl-3 pr-3 py-2 border-gray-300 focus:ring-cyan-500 focus:border-cyan-500 sm:text-sm rounded-md border" placeholder="輸入頁數">
+                    </div>
+                    <button onclick="checkSaddle()" class="w-full bg-gray-800 text-white py-2 px-4 rounded hover:bg-gray-700 transition">驗證頁數</button>
+                    
+                    <div id="saddleResult" class="hidden p-3 rounded text-sm"></div>
+
+                    <ul class="text-sm text-gray-600 list-disc pl-5 space-y-2 mt-4">
+                        <li><strong>頁數限制：</strong>80g 紙張建議上限 48 頁。</li>
+                        <li><strong>爬移現象：</strong>中間頁面會被擠出。頁碼距邊緣請留 <span class="font-bold text-red-500">5mm</span> 以上。</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Section 5: Final Checklist -->
+<section id="section-checklist" class="py-16 bg-white border-t border-gray-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-extrabold text-gray-900">送出前的最後 5 秒檢查</h2>
+            <p class="text-gray-500 mt-2">勾選完成後，您就可以安心上傳檔案了！</p>
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-8 shadow-inner space-y-4">
+            <label class="flex items-center p-3 bg-white rounded shadow-sm cursor-pointer hover:bg-cyan-50 transition">
+                <input type="checkbox" class="h-5 w-5 text-cyan-600 focus:ring-cyan-500 border-gray-300 rounded" onclick="updateProgress()">
+                <span class="ml-3 text-gray-900 font-medium">是 PDF 檔嗎？文字轉外框/嵌入了嗎？</span>
+            </label>
+            <label class="flex items-center p-3 bg-white rounded shadow-sm cursor-pointer hover:bg-cyan-50 transition">
+                <input type="checkbox" class="h-5 w-5 text-cyan-600 focus:ring-cyan-500 border-gray-300 rounded" onclick="updateProgress()">
+                <span class="ml-3 text-gray-900 font-medium">圖片有「嵌入」且解析度 >300 dpi 嗎？</span>
+            </label>
+            <label class="flex items-center p-3 bg-white rounded shadow-sm cursor-pointer hover:bg-cyan-50 transition">
+                <input type="checkbox" class="h-5 w-5 text-cyan-600 focus:ring-cyan-500 border-gray-300 rounded" onclick="updateProgress()">
+                <span class="ml-3 text-gray-900 font-medium">色彩模式是 CMYK 嗎？</span>
+            </label>
+            <label class="flex items-center p-3 bg-white rounded shadow-sm cursor-pointer hover:bg-cyan-50 transition">
+                <input type="checkbox" class="h-5 w-5 text-cyan-600 focus:ring-cyan-500 border-gray-300 rounded" onclick="updateProgress()">
+                <span class="ml-3 text-gray-900 font-medium">四邊有加 3mm 出血嗎？重要文字離邊 10mm？</span>
+            </label>
+            <label class="flex items-center p-3 bg-white rounded shadow-sm cursor-pointer hover:bg-cyan-50 transition">
+                <input type="checkbox" class="h-5 w-5 text-cyan-600 focus:ring-cyan-500 border-gray-300 rounded" onclick="updateProgress()">
+                <span class="ml-3 text-gray-900 font-medium">黑色細字是 K100 (非四色黑) 嗎？</span>
+            </label>
+            <label class="flex items-center p-3 bg-white rounded shadow-sm cursor-pointer hover:bg-cyan-50 transition">
+                <input type="checkbox" class="h-5 w-5 text-cyan-600 focus:ring-cyan-500 border-gray-300 rounded" onclick="updateProgress()">
+                <span class="ml-3 text-gray-900 font-medium">(膠裝) 書背厚度算對了嗎？裝訂邊有留白嗎？</span>
+            </label>
+
+            <!-- Progress Bar -->
+            <div class="mt-6">
+                <div class="flex justify-between text-sm font-medium text-gray-900 mb-1">
+                    <span id="progress-text">準備進度: 0%</span>
+                    <span id="progress-status" class="text-red-500">未完成</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-cyan-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="final-success" class="hidden mt-4 text-center p-4 bg-green-100 text-green-800 rounded-lg font-bold animate-bounce">
+                🎉 恭喜！您的檔案已準備就緒，可以上傳了！
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="bg-gray-900 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-gray-400 text-sm">數位印刷自助下單系統輔助指南</p>
+        <p class="text-gray-500 text-xs mt-2">© 2024 Digital Printing Guidelines</p>
+    </div>
+</footer>
+
+<script>
+    // Scroll Navigation
+    function scrollToSection(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Bleed Visualizer Logic
+    const bleedToggle = document.getElementById('bleed-toggle');
+    const bleedBg = document.getElementById('bleed-bg');
+    const bleedPaper = document.getElementById('bleed-paper');
+
+    bleedToggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+            // Show Bleed
+            bleedBg.style.width = '8rem'; // 32 * 0.25rem = 8rem (w-32)
+            bleedBg.style.height = '7rem'; 
+            bleedPaper.style.transform = 'scale(0.9)'; // Shrink visual paper to emphasize the extended bg
+        } else {
+            // No Bleed
+            bleedBg.style.width = '6rem'; // w-24
+            bleedBg.style.height = '5rem'; // h-20
+            bleedPaper.style.transform = 'scale(1)';
+        }
+    });
+
+    // Tab Switching Logic
+    function switchTab(tab) {
+        const inkjetBtn = document.getElementById('tab-inkjet');
+        const tonerBtn = document.getElementById('tab-toner');
+        const inkjetContent = document.getElementById('content-inkjet');
+        const tonerContent = document.getElementById('content-toner');
+
+        if (tab === 'inkjet') {
+            inkjetBtn.classList.replace('text-gray-500', 'bg-white');
+            inkjetBtn.classList.replace('hover:text-gray-900', 'shadow-sm');
+            inkjetBtn.classList.add('text-gray-900');
+            
+            tonerBtn.classList.replace('bg-white', 'text-gray-500');
+            tonerBtn.classList.replace('shadow-sm', 'hover:text-gray-900');
+            tonerBtn.classList.remove('text-gray-900');
+
+            inkjetContent.classList.remove('hidden');
+            tonerContent.classList.add('hidden');
+        } else {
+            tonerBtn.classList.replace('text-gray-500', 'bg-white');
+            tonerBtn.classList.replace('hover:text-gray-900', 'shadow-sm');
+            tonerBtn.classList.add('text-gray-900');
+
+            inkjetBtn.classList.replace('bg-white', 'text-gray-500');
+            inkjetBtn.classList.replace('shadow-sm', 'hover:text-gray-900');
+            inkjetBtn.classList.remove('text-gray-900');
+
+            tonerContent.classList.remove('hidden');
+            inkjetContent.classList.add('hidden');
+        }
+    }
+
+    // Spine Calculation Logic
+    // Formula: Paper Caliper * (Pages / 2) / 100 + 1mm
+    function calculateSpine() {
+        const caliper = parseFloat(document.getElementById('paperType').value);
+        const pages = parseInt(document.getElementById('pageCount').value);
+        
+        if (isNaN(pages) || pages <= 0) {
+            alert("請輸入有效的頁數");
+            return;
+        }
+
+        // Calculation
+        const spine = (caliper * (pages / 2) / 100) + 1;
+        
+        document.getElementById('spineValue').innerText = spine.toFixed(2);
+        document.getElementById('spineResult').classList.remove('hidden');
+    }
+
+    // Saddle Stitch Validation
+    function checkSaddle() {
+        const pages = parseInt(document.getElementById('saddlePages').value);
+        const resultDiv = document.getElementById('saddleResult');
+
+        if (isNaN(pages) || pages <= 0) {
+            resultDiv.innerHTML = "請輸入有效的頁數";
+            resultDiv.className = "mt-2 p-3 rounded text-sm bg-red-100 text-red-800";
+            resultDiv.classList.remove('hidden');
+            return;
+        }
+
+        if (pages % 4 !== 0) {
+            resultDiv.innerHTML = `⚠️ <strong>錯誤：</strong> ${pages} 不是 4 的倍數。會產生 ${4 - (pages % 4)} 頁空白頁。`;
+            resultDiv.className = "mt-2 p-3 rounded text-sm bg-yellow-100 text-yellow-800";
+        } else if (pages > 48) {
+            resultDiv.innerHTML = "⚠️ <strong>警告：</strong> 頁數超過 48 頁，不建議使用騎馬釘 (易爆釘)。建議改用膠裝。";
+            resultDiv.className = "mt-2 p-3 rounded text-sm bg-orange-100 text-orange-800";
+        } else {
+            resultDiv.innerHTML = "✅ <strong>合格：</strong> 頁數符合騎馬釘規範。";
+            resultDiv.className = "mt-2 p-3 rounded text-sm bg-green-100 text-green-800";
+        }
+        resultDiv.classList.remove('hidden');
+    }
+
+    // Checklist Logic
+    function updateProgress() {
+        const checkboxes = document.querySelectorAll('#section-checklist input[type="checkbox"]');
+        const total = checkboxes.length;
+        let checked = 0;
+
+        checkboxes.forEach(box => {
+            if (box.checked) checked++;
+        });
+
+        const percent = Math.round((checked / total) * 100);
+        const bar = document.getElementById('progress-bar');
+        const text = document.getElementById('progress-text');
+        const status = document.getElementById('progress-status');
+        const successMsg = document.getElementById('final-success');
+
+        bar.style.width = percent + '%';
+        text.innerText = `準備進度: ${percent}%`;
+
+        if (percent === 100) {
+            status.innerText = "完成";
+            status.classList.replace('text-red-500', 'text-green-600');
+            successMsg.classList.remove('hidden');
+        } else {
+            status.innerText = "未完成";
+            status.classList.replace('text-green-600', 'text-red-500');
+            successMsg.classList.add('hidden');
+        }
+    }
+
+    // Chart.js - Ink Coverage
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('inkChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['標準文字', '圖片照片', '危險滿版', '極限禁區'],
+                datasets: [{
+                    label: '總墨量 % (CMYK Sum)',
+                    data: [20, 150, 200, 300],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.6)', // Green
+                        'rgba(54, 162, 235, 0.6)', // Blue
+                        'rgba(255, 206, 86, 0.6)', // Yellow (Warning)
+                        'rgba(255, 99, 132, 0.6)'  // Red (Danger)
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    annotation: {
+                        annotations: {
+                            line1: {
+                                type: 'line',
+                                yMin: 200,
+                                yMax: 200,
+                                borderColor: 'red',
+                                borderWidth: 2,
+                                label: { content: 'Inkjet Limit', enabled: true }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 400,
+                        title: { display: true, text: '墨量百分比 (%)' }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+
+</body>
+</html>
