@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蘭雅新城(丁基地) 社區規約資訊網</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Typography & Base */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FAFAF9; /* Stone-50 */
+            color: #44403C; /* Stone-700 */
+        }
+        h1, h2, h3, .serif-font {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a8a29e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #78716c;
+        }
+
+        /* Chart Container */
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Full Text Styles */
+        .bylaw-text {
+            line-height: 1.8;
+            text-align: justify;
+        }
+        /* UPDATED: Increased scroll margin to prevent header overlap */
+        .bylaw-article {
+            scroll-margin-top: 140px; 
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px dashed #e7e5e4;
+        }
+        .bylaw-article:last-child {
+            border-bottom: none;
+        }
+
+        /* Interactive States */
+        .nav-link.active {
+            color: #BE123C; /* Rose-700 */
+            border-bottom: 2px solid #BE123C;
+            background-color: #FFF1F2; /* Rose-50 */
+        }
+        
+        .sidebar-link.active {
+            border-left-color: #BE123C;
+            color: #BE123C;
+            background-color: #FFF1F2;
+            font-weight: 500;
+        }
+
+        /* Form Input Styles */
+        .form-input-line {
+            border: none;
+            border-bottom: 1px solid #a8a29e;
+            background-color: transparent;
+            padding: 0 0.5rem;
+            color: #1c1917;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input-line:focus {
+            border-bottom: 2px solid #BE123C;
+            background-color: #fff1f2;
+        }
+        .paper-sheet {
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e7e5e4;
+        }
+
+        /* Hero Image Styles */
+        .hero-bg {
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.3)), url('社區大樓模擬圖.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        /* Card Hover Effects */
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Guide Filter Button Transition */
+        .guide-filter {
+            transition: all 0.2s ease-in-out;
+        }
+        
+        /* Year Toggle Button Active State */
+        .year-btn.active {
+            background-color: #FFF1F2; /* Rose-50 */
+            color: #9F1239; /* Rose-800 */
+            border-left-color: #9F1239;
+        }
+        .year-btn {
+            border-left-width: 4px;
+            border-left-color: transparent;
+        }
+        
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 h-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+            <div class="flex justify-between h-full">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center text-rose-800">
+                        <i class="fa-solid fa-house-chimney-window text-2xl mr-2"></i>
+                        <span class="font-bold text-xl tracking-wide serif-font">蘭雅新城(丁基地)管理委員會</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex space-x-1 items-stretch h-full">
+                    <button onclick="switchTab('dashboard', this)" class="nav-link active px-4 flex items-center text-sm font-medium text-stone-500 hover:text-rose-700 transition-colors h-full">
+                        <i class="fa-solid fa-chart-pie mr-2"></i>總覽
+                    </button>
+                    <button onclick="switchTab('full-text', this)" class="nav-link px-4 flex items-center text-sm font-medium text-stone-500 hover:text-rose-700 transition-colors h-full">
+                        <i class="fa-solid fa-book-open mr-2"></i>完整規約
+                    </button>
+                    <button onclick="switchTab('guide', this)" class="nav-link px-4 flex items-center text-sm font-medium text-stone-500 hover:text-rose-700 transition-colors h-full">
+                        <i class="fa-solid fa-magnifying-glass mr-2"></i>生活指南
+                    </button>
+                    <button onclick="switchTab('org-finance', this)" class="nav-link px-4 flex items-center text-sm font-medium text-stone-500 hover:text-rose-700 transition-colors h-full">
+                        <i class="fa-solid fa-sitemap mr-2"></i>組織與財務
+                    </button>
+                    <button onclick="switchTab('meetings', this)" class="nav-link px-4 flex items-center text-sm font-medium text-stone-500 hover:text-rose-700 transition-colors h-full">
+                        <i class="fa-solid fa-clipboard-list mr-2"></i>會議記錄
+                    </button>
+                    <button onclick="switchTab('forms', this)" class="nav-link px-4 flex items-center text-sm font-medium text-stone-500 hover:text-rose-700 transition-colors h-full">
+                        <i class="fa-solid fa-file-signature mr-2"></i>表單下載
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-stone-500 hover:text-rose-700 p-2">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100 absolute w-full z-40 top-16 shadow-lg">
+            <button onclick="switchTab('dashboard', this)" class="mobile-link block w-full text-left px-4 py-3 text-sm font-medium text-stone-600 hover:bg-stone-50">總覽</button>
+            <button onclick="switchTab('full-text', this)" class="mobile-link block w-full text-left px-4 py-3 text-sm font-medium text-stone-600 hover:bg-stone-50">完整規約</button>
+            <button onclick="switchTab('guide', this)" class="mobile-link block w-full text-left px-4 py-3 text-sm font-medium text-stone-600 hover:bg-stone-50">生活指南</button>
+            <button onclick="switchTab('org-finance', this)" class="mobile-link block w-full text-left px-4 py-3 text-sm font-medium text-stone-600 hover:bg-stone-50">組織與財務</button>
+            <button onclick="switchTab('meetings', this)" class="mobile-link block w-full text-left px-4 py-3 text-sm font-medium text-stone-600 hover:bg-stone-50">會議記錄</button>
+            <button onclick="switchTab('forms', this)" class="mobile-link block w-full text-left px-4 py-3 text-sm font-medium text-stone-600 hover:bg-stone-50">表單下載</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <div id="dashboard" class="tab-content animate-fade-in">
+            
+            <!-- Imposing Hero Section with Image -->
+            <div class="w-full hero-bg min-h-[400px] md:min-h-[500px] flex items-center justify-center relative shadow-lg">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center text-white relative z-10 py-16">
+                    
+                    <div class="inline-block border-t-2 border-b-2 border-rose-200/50 py-6 mb-10 backdrop-blur-sm bg-black/10 px-12 rounded-lg">
+                        <p class="text-3xl md:text-5xl font-light tracking-[0.3em] text-white uppercase text-shadow-lg" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">優質社區 • 模範家園</p>
+                    </div>
+                    
+                    <div class="mt-8 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                        <button onclick="switchTab('full-text', null); updateNavVisuals('full-text')" class="bg-rose-700 hover:bg-rose-800 text-white px-8 py-3 rounded-lg font-medium shadow-lg transition transform hover:-translate-y-1 ring-1 ring-rose-600">
+                            <i class="fa-solid fa-book-open mr-2"></i>閱讀完整規約
+                        </button>
+                        <button onclick="switchTab('guide', null); updateNavVisuals('guide')" class="bg-white hover:bg-stone-100 text-rose-900 border border-stone-200 px-8 py-3 rounded-lg font-medium shadow-lg transition transform hover:-translate-y-1">
+                            <i class="fa-solid fa-magnifying-glass mr-2"></i>常見問題快查
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+                <!-- Map & Stats Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+                    <!-- Map Section -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-stone-200 h-full flex flex-col min-h-[500px]">
+                        <h3 class="text-lg font-bold text-stone-800 mb-4 border-b border-stone-100 pb-2 flex items-center">
+                            <i class="fa-solid fa-map-location-dot mr-2 text-rose-600"></i>
+                            社區位置
+                        </h3>
+                        <div class="rounded-lg overflow-hidden flex-grow bg-stone-100 border border-stone-200 relative shadow-inner">
+                            <iframe 
+                                width="100%" 
+                                height="100%" 
+                                frameborder="0" 
+                                scrolling="no" 
+                                marginheight="0" 
+                                marginwidth="0" 
+                                title="Lanya New City Location"
+                                style="position: absolute; top:0; left:0; width:100%; height:100%;"
+                                src="https://maps.google.com/maps?q=台北市士林區忠誠路一段184號&t=&z=16&ie=UTF8&iwloc=&output=embed">
+                            </iframe>
+                        </div>
+                        <p class="text-xs text-stone-500 mt-3 text-center"><i class="fa-solid fa-location-arrow mr-1"></i> 台北市士林區忠誠路一段184號</p>
+                    </div>
+
+                    <!-- Stats Cards (6 Boxes) -->
+                    <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Box 1: Name -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-rose-600 stat-card">
+                            <div class="flex items-start justify-between mb-2">
+                                <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">社區名稱</span>
+                                <i class="fa-solid fa-building-user text-rose-200 text-xl"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-stone-800">蘭雅新城(丁基地)</h4>
+                            <p class="text-sm text-stone-500 mt-1">社區公寓大廈(社區)</p>
+                        </div>
+
+                        <!-- Box 2: Buildings -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-orange-500 stat-card">
+                            <div class="flex items-start justify-between mb-2">
+                                <span class="text-xs font-bold text-orange-500 uppercase tracking-wider">建築規模</span>
+                                <i class="fa-solid fa-city text-orange-200 text-xl"></i>
+                            </div>
+                            <div class="flex items-baseline">
+                                <span class="text-2xl font-bold text-stone-800 mr-1">2</span>
+                                <span class="text-sm text-stone-600">棟</span>
+                                <span class="mx-2 text-stone-300">|</span>
+                                <span class="text-2xl font-bold text-stone-800 mr-1">60</span>
+                                <span class="text-sm text-stone-600">戶</span>
+                            </div>
+                            <p class="text-xs text-stone-400 mt-1">11層建築物</p>
+                        </div>
+
+                        <!-- Box 3: Structure -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-amber-500 stat-card">
+                            <div class="flex items-start justify-between mb-2">
+                                <span class="text-xs font-bold text-amber-500 uppercase tracking-wider">構造概要</span>
+                                <i class="fa-solid fa-layer-group text-amber-200 text-xl"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-stone-800">鋼筋混凝土造 (RC)</h4>
+                            <div class="flex gap-2 mt-1">
+                                <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded">地上10層</span>
+                                <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded">地下1層</span>
+                            </div>
+                        </div>
+
+                        <!-- Box 4: Area -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-emerald-500 stat-card">
+                            <div class="flex items-start justify-between mb-2">
+                                <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider">面積資訊</span>
+                                <i class="fa-solid fa-ruler-combined text-emerald-200 text-xl"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-stone-500">基地</span>
+                                    <span class="font-bold text-stone-700">1,802.96 m²</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-stone-500">總樓地板</span>
+                                    <span class="font-bold text-stone-700">7,130.92 m²</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Box 5: Location (Land Lot) -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-sky-500 stat-card">
+                            <div class="flex items-start justify-between mb-2">
+                                <span class="text-xs font-bold text-sky-500 uppercase tracking-wider">土地坐落</span>
+                                <i class="fa-solid fa-map-pin text-sky-200 text-xl"></i>
+                            </div>
+                            <h4 class="text-md font-bold text-stone-800">芝山段二小段</h4>
+                            <p class="text-sm text-stone-600 mt-1">17、18、31 地號</p>
+                        </div>
+
+                        <!-- Box 6: Address -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-indigo-500 stat-card">
+                            <div class="flex items-start justify-between mb-2">
+                                <span class="text-xs font-bold text-indigo-500 uppercase tracking-wider">門牌地址</span>
+                                <i class="fa-solid fa-sign-hanging text-indigo-200 text-xl"></i>
+                            </div>
+                            <div class="text-sm text-stone-700 font-medium leading-relaxed">
+                                <p>忠誠路一段</p>
+                                <p>184、186、188、184-1、186-1、188-1號</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                        <h3 class="text-lg font-bold text-stone-800 mb-4 border-b pb-2">公用事業使用權</h3>
+                        <ul class="space-y-3 text-sm text-stone-600">
+                            <li class="flex items-center"><i class="fa-solid fa-bolt text-yellow-600 w-6"></i> 台灣電力公司</li>
+                            <li class="flex items-center"><i class="fa-solid fa-fire text-orange-600 w-6"></i> 陽明山瓦斯公司</li>
+                            <li class="flex items-center"><i class="fa-solid fa-tower-broadcast text-blue-600 w-6"></i> 電信機構</li>
+                            <li class="flex items-center"><i class="fa-solid fa-faucet text-blue-500 w-6"></i> 自來水機構</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                        <h3 class="text-lg font-bold text-stone-800 mb-4 border-b pb-2">管理委員會權限</h3>
+                        <div class="flex flex-col space-y-3 text-sm text-stone-600">
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-check-double text-rose-600 mt-1 w-6"></i>
+                                <p>主委每2個月應召開一次委員會議。</p>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-check-double text-rose-600 mt-1 w-6"></i>
+                                <p>主委得經決議對共用部分投保火險、責任險。</p>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-check-double text-rose-600 mt-1 w-6"></i>
+                                <p>財務委員掌管公共基金與管理費之收支。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: FULL TEXT -->
+        <div id="full-text" class="tab-content hidden animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Sidebar TOC (Fixed & Scrollable) -->
+                <aside class="hidden lg:block w-64 flex-shrink-0">
+                    <div class="sticky top-24 bg-white rounded-xl shadow-sm border border-stone-200 p-4 max-h-[80vh] overflow-y-auto">
+                        <h3 class="font-bold text-stone-800 mb-4 px-2">規約目錄</h3>
+                        <nav class="space-y-1">
+                            <a href="#art1" onclick="smoothScroll(event, 'art1')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第一條 效力範圍</a>
+                            <a href="#art2" onclick="smoothScroll(event, 'art2')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第二條 空間區劃</a>
+                            <a href="#art3" onclick="smoothScroll(event, 'art3')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第三條 區權人會議</a>
+                            <a href="#art4" onclick="smoothScroll(event, 'art4')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第四條 文件保管</a>
+                            <a href="#art5" onclick="smoothScroll(event, 'art5')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第五條 委員人數</a>
+                            <a href="#art6" onclick="smoothScroll(event, 'art6')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第六條 管委會會議</a>
+                            <a href="#art10" onclick="smoothScroll(event, 'art10')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第十條 管理費繳納</a>
+                            <a href="#art13" onclick="smoothScroll(event, 'art13')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第十三條 使用限制</a>
+                            <a href="#art18" onclick="smoothScroll(event, 'art18')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">第十八條 違規處置</a>
+                            <a href="#att1" onclick="smoothScroll(event, 'att1')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">附件一 基本資料</a>
+                            <a href="#att2" onclick="smoothScroll(event, 'att2')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">附件二 停車契約</a>
+                            <a href="#att3" onclick="smoothScroll(event, 'att3')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">附件三 會議委託書</a>
+                            <a href="#att4" onclick="smoothScroll(event, 'att4')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">附件四 資格申報</a>
+                            <a href="#att5" onclick="smoothScroll(event, 'att5')" class="sidebar-link block px-3 py-2 text-sm text-stone-600 border-l-2 border-transparent hover:bg-rose-50 hover:text-rose-700 rounded-r">附件五 租賃切結</a>
+                        </nav>
+                    </div>
+                </aside>
+                
+                <!-- Full Text Content -->
+                <div class="flex-grow bg-white rounded-xl shadow-sm border border-stone-200 p-8 lg:p-12" id="full-text-content">
+                    <div class="prose max-w-none text-stone-800">
+                        <h2 class="text-3xl font-bold text-center mb-2 serif-font">蘭雅新城(丁基地)社區住戶規約</h2>
+                        <p class="text-center text-sm text-stone-500 mb-8">管理委員會 / 聯宗保全股份有限公司 / 聯宗公寓大廈管理維護股份有限公司</p>
+                        <div class="bg-stone-50 p-6 rounded-lg mb-8 text-sm italic border-l-4 border-stone-400">
+                            爲維護本社區住戶居家之安全、共同之權益、環境之整潔、公共設施之完善及提升生活品質，以達到守望相助、敦親睦鄰之目的，並將社區建設爲模範社區，特依內政部訂定之「公寓大廈管理條例」訂立本規約，以資全體住戶共同遵守。本社區定名爲「蘭雅新城丁基地」。
+                            <br><br>本「蘭雅新城丁基地社區」訂定規約條款如下，本新城全體區分所有權人及住戶均有遵守之義務。
+                        </div>
+
+                        <!-- All articles from file -->
+                        <div id="art1" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第一條 本規約效力所及範圍</h3><p class="bylaw-text">本規約效力及於本社區全體區分所有權人及住戶。 本社區之範圍如附件一中所載之基地、建築物及附屬設施(以下簡稱標的物件)。</p></div>
+                        
+                        <div id="art2" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第二條 專有部分、共用部分、約定專用部分、約定共用部分</h3><p class="bylaw-text">一、本公寓大廈專有部分、共用部分、約定專用部分、約定共用部分之範圍界定如后，其區劃界限詳如附件一標的物件之圖說。<br>(一) 專有部分：係指編釘獨立門牌號碼或所在地址證明之家戶，並登記爲區分所有權人所有者。<br>(二) 共用部分：係指基礎及主要結構體、樓地板、產權分界壁、走廊、通路、庭園、門廳、電(樓)梯間、電梯控制間、電器房露台、陽台、樓頂平台、防火巷、電梯設備、電力電信設備、給排水衛生設備、瓦斯設備、壁雷設備、中央空調設備、集合受信箱、各類設備之配線配管、公告欄……等。<br>(三) 約定專用部分：本新城共用部分經約定供特定區分所有權人使用者，爲地下室、法定停車場……等。<br>(四) 約定共用部分：本新城專有部分經約定供共同使用者，為警衛室、管理員室、會議室……等。</p><p class="bylaw-text mt-2">二、本新城法定空地、樓頂平臺爲共用部分，應供全體區分所有權人及住戶共同使用，非經規約或區分所有權人，會議之決議，不得約定爲約定專用部分。</p><p class="bylaw-text mt-2">三、本新城周圍上下及外牆面爲共用部分，由全體區分所有權人維護其外觀使用，非經規約或區分所有權人會議之決議，不得懸掛或設置廣告物。</p><p class="bylaw-text mt-2">四、本新城之停車空間約定爲約定專用部份，供特定區分所有權人使用，其契約格式如附件二。</p><p class="bylaw-text mt-2">五、下列各目所列之特定對象基於業務上之必要，得無償使用該共用部分或約定共用部分： (一) 受託管理業務或承包工作者。 (二) 台灣電力公司。 (三) 陽明山瓦斯公司。 (四) 電信機構。 (五) 自來水機構。</p></div>
+
+                        <div id="art3" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第三條 區分所有權人會議</h3><p class="bylaw-text">一、區分所有權人會議由本新城全體區分所有權人組成，其定期會議及臨時會議之召開，依公寓大廈管理條例〔以下簡稱本條例〕第二十五條之規定辦理。</p><p class="bylaw-text mt-2">二、區分所有權人會議召集人由管理委員會主任委員兼任。主任委員違反召集義務時，由區分所有權人五分之一以上，以書面載明召集目的及理由請求召集，並由區分所有權人中互推一人爲召集人。</p><p class="bylaw-text mt-2">三、區分所有權人會議，應由召集人於開會前十五日以書面載明開會內容，通知各區分所有權人。但有急迫情事須召開臨時會者，得於公告欄公告之；公告期間不得少於二日。</p><p class="bylaw-text mt-2">四、下列各目事項，應經區分所有權人會議決議： (一) 規約之訂定或變更。 (二) 管理委員執行費用之支付項目及支付辦法。 (三) 本新城之重大修繕或改良。 (四) 本新城有公寓大廈管理條例第十三條第二款或第三款情形之一須重建者。 (五) 住戶之強制遷離或區分所有權之強制出讓。 (六) 約定專用或約定共用事項。 (七) 其他依法令需由區分所有權人會議決議之事項。</p><p class="bylaw-text mt-2">五、會議之目的如爲專有部分之約定共用事項，應先經該專有部分之區分所有權人書面同意，始得成爲議案。</p><p class="bylaw-text mt-2">六、會議之目的如對某專有部分之承租者或使用者有利害關係時，該等承租者或使用者經該專有部分之區分所有權人同意，得列席區分所有權人會議陳述其意見。</p><p class="bylaw-text mt-2">七、各專有部分之區分所有權人有一表決權。數人共有一專有部分者，該表決權應推由一人行使。</p><p class="bylaw-text mt-2">八、區分所有權人得以書面委託他人代理出席。代理人應於簽到前，提出區分所有權人之出席委託書，如附件三。</p><p class="bylaw-text mt-2">九、開會通知之發送，以開會前十五日登錄之區分所有權人名冊爲據。區分所有櫂人資格於開會前如有異動時，取得資格者，應出具相關證明文件。</p><p class="bylaw-text mt-2">十、區分所有權人會議討論事項，除公寓大廈管理條例第三十條及第三十一條規定外，應有區分所有權人過半數及其區分所有權比例合計過半數之出席，以出席人數過半數及其區分所有權比例占出席人數區分所有權合計過半數之同意行之。</p><p class="bylaw-text mt-2">十一、區分所有權人會議之決議事項，應作成會議紀錄，由主席簽名，於會後十五日內送達各區分所有權人並公告之。</p><p class="bylaw-text mt-2">十二、會議紀錄應包括下列內容： (一) 開會時間、地點。 (二) 出席區分所有權人總數、出席區分所有權人之區分所有權比例總數及所占之比例。 (三) 討論事項之經過槪要及決議事項內容。</p></div>
+
+                        <div id="art4" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第四條 本新城有關文件之保管責任</h3><p class="bylaw-text">規約、會議紀錄、簽到簿、出席委託書、使用執照謄本、竣工圖說及有關文件應由管理委員會負保管之責，區分所有權人或利害關係人如有書面請求閱覽時，不得拒絕。</p></div>
+                        <div id="art5" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第五條 管理委員會委員人數</h3><p class="bylaw-text">一、爲處理區分所有關係所生事務，本社區由區分所有權人及住戶互選管理委員組成管理委員會。管理委員會組成如下：(一) 主任委員一名。(二) 副主任委員一名。(三) 財務委員一名。(四) 委員四名。(含主任委員、副主任委員、及財務委員等最多爲七名)(五) 候補委員二名。</p><p class="bylaw-text mt-2">二、委員及候補委員名額之分配，以楝爲單位。各產生一名爲原則。於選舉前十五日由召集人公告分區範圍及分配名額。</p><p class="bylaw-text mt-2">三、主任委員、副主任委員、財務委員，由區分所有權人任之。</p><p class="bylaw-text mt-2">四、主任委員、副主任委員、財務委員及管理委員選任時應予公告，解任時，亦同。</p></div>
+                        <div id="art6" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第六條 管理委員會會議之召開</h3><p class="bylaw-text">一、主任委員應每二個月召開管理委員會會議乙次。</p><p class="bylaw-text mt-2">二、發生重大事故有及時處理之必要，或經三分之一以上之委員請求召開管理委員會會議時，主任委員應儘速召開臨時管理委員會會議。</p><p class="bylaw-text mt-2">三、管理委員會會議應有過半數以上之委員出席參加，其討論事項應經出席委員過半數以上之決議通過。</p><p class="bylaw-text mt-2">四、有關管理委員會之會議紀錄，應包括下列內容： (一) 開會時間、地點。 (二) 出席人員及列席人員名單。 (三) 討論事項之經過槪要及決議事項內容。</p></div>
+                        <div id="art10" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第十條 管理費、公共基金、管理費之繳納</h3><p class="bylaw-text">一、爲充裕共用部分在管理上必要之經費，區分所有權人應遵照區分所有權人會議議決之規定向管理委員會繳交下列款項。 (一) 公共基金。 (二) 管理費。</p><p class="bylaw-text mt-2">二、管理費由各區分所有權人依照區分所有權人會議之決議分擔之，但第一次區分所有權人會議召開前或區分所有權人會議未決議時，各區分所有權人應按其公有之應有部分比例分擔之。</p><p class="bylaw-text mt-2">三、各項費用之收繳、支付方法，授權管理委員會訂定。</p><p class="bylaw-text mt-2">四、管理費以足敷第十一條第二款開支爲原則。公共基金依每月管理費百分之二十收繳，其金額達二年之管理費用時，得經區分所有權人會議之決議停止收繳。</p><p class="bylaw-text mt-2">五、區分所有權人若在規定之日期前未繳納應繳金額時，管理委員會得訴請法院命其給付應繳之金額及另外收取遲延利息，以未繳金額之法定貸款年息利率計算。</p></div>
+                        <div id="art13" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第十三條 共用部分及約定共用部分之使用</h3><p class="bylaw-text">住戶對共用部分及約定共用部分之使用應依其設置目的及通常使用方法爲之。</p></div>
+                        <div id="art18" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">第十八條 違反義務之處置規定</h3><p class="bylaw-text">一、區分所有權人或住戶有妨害建築物正常使用及違反共同利益行爲時，管理委員會應按下列規定處理： <br>(一) 住戶違反公寓大廈管理條例第六條第一項之規定，於維護、修繕專有部分、約定專用部分或行使權利時，有妨害其他住戶之安寧、安全及衛生情事；於他住戶維護、修繕專有部分、約定專用部分或設置管線必須進入其專有部分時，有拒絕情事；經協調仍有妨害或仍予拒絕時，得按其性質請求各該主管機關或訴請法院爲必要之處置。管理委員會本身於維護、修繕共用部分或設置管線必須進入或使用該住戶專有部分或約定專用部分，有拒絕情事時，亦同。 <br>(二) 住戶違反公寓大廈管理條例第八條第一項之規定，有任意變更公寓大廈周圍上下、外牆面、樓頂平臺及防空避難室之構造、顏色、使用目的，設置廣告物等行爲時，應予制止，並報請主管機關依公寓大廈管理條例第三十九條第一項第二款處以罰鍰，該住戶應於一個月內回復原狀，未回復原狀者，由主管機關回復原狀，其費用由該住戶負擔。 <br>(三) 住戶違反公寓大廈管理條例第九條第二項之規定，對共用部分之使用未依設置目的及通常使用方法爲之者，應予制止，並得按其性質請求各該主管機關或訴請法院爲必要之處置。如有損害並得請求損害賠償。 <br>(四) 住戶違反公寓大廈管理條例第十五條第一項之規定，對於專有部分、約定專用部分之使用方式有違反使用執照及規約之規定時，應予制止，並報請直轄市、縣(市)主管機關處理，要求其回復原狀。 <br>(五) 住戶違反公寓大廈管理條例第十六條第一項至第三項之規定有破壞公共安全、公共衛生(含空氣污染)、公共安寧(含噪音、賭博)等行爲時，管理人員應予制止，或召集當事人協調處理，必要時得報請管理公司主管暨地方主管機關處理。</p><p class="bylaw-text mt-2">二、住戶有下列各目之情事，管理委員會應促請區分所有權人或住戶改善，於三個月內仍未改善者，管理委員會得依區分所有權人會議之決議，訴請法院強制其遷離。而住戶若爲區分所有權人時，亦得訴請法院命其出讓區分所有權及其基地所有權應有部分： <br>(一) 積欠依公寓大廈管理條例及規約規定應分擔費用，經強制執行再度積欠金額達其區分所有權總價百分之一者。 <br>(二) 違反公寓大廈管理條例相關規定經依公寓大廈管理條例第三十九條第一項第一款至第四款處以罰鍰後，仍不改善或續犯者。 <br>(三) 其他違反法令或規約，情節重大者。</p><p class="bylaw-text mt-2">三、前款強制出讓所有權於判決確定後三個月內不自行出讓並完成移轉登記手續者，管理委員會得聲請法院拍賣之。</p></div>
+                        <div id="att1" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">附件一 蘭雅新城(丁基地)社區區分所有標的基本資料表</h3><div class="overflow-x-auto"><table class="w-full border-collapse border border-stone-300 text-sm"><tr class="bg-stone-50"><th class="border border-stone-300 p-2 text-left">項目</th><th class="border border-stone-300 p-2 text-left">內容</th></tr><tr><td class="border border-stone-300 p-2 font-bold">建築物</td><td class="border border-stone-300 p-2">11層建築物2棟，共計60個獨立使用單元(戶)</td></tr><tr><td class="border border-stone-300 p-2 font-bold">構造概要</td><td class="border border-stone-300 p-2">鋼筋混凝土造，地上10層、地下1層</td></tr><tr><td class="border border-stone-300 p-2 font-bold">面積</td><td class="border border-stone-300 p-2">總樓地板面積7130.92平方公尺<br>基地面積：1802.96平方公尺<br>建築面積：662.12平方公尺</td></tr><tr><td class="border border-stone-300 p-2 font-bold">土地坐落</td><td class="border border-stone-300 p-2">地段地號：芝山段二小段17、18、31地號</td></tr><tr><td class="border border-stone-300 p-2 font-bold">地址</td><td class="border border-stone-300 p-2">門牌地址：忠誠路一段184、186、188、184-1、186-1、188-1號房屋地下層。</td></tr><tr><td class="border border-stone-300 p-2 font-bold">名稱</td><td class="border border-stone-300 p-2">蘭雅新城(丁基地)社區公寓大廈(社區)</td></tr></table></div></div>
+                        <div id="att2" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">附件二 蘭雅新城(丁基地)社區停車場使用契約書</h3><p class="bylaw-text text-stone-500 italic">[詳見「表單下載」分頁以獲取格式化表單]</p></div>
+                        <div id="att3" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">附件三 會議出席委託書</h3><p class="bylaw-text text-stone-500 italic">[詳見「表單下載」分頁以獲取格式化表單]</p></div>
+                        <div id="att4" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">附件四 區分所有權人資格申報書</h3><p class="bylaw-text text-stone-500 italic">[詳見「表單下載」分頁以獲取格式化表單]</p></div>
+                        <div id="att5" class="bylaw-article"><h3 class="text-xl font-bold text-rose-800 mb-3">附件五 租賃(或使用)契約書及切結書</h3><p class="bylaw-text text-stone-500 italic">[詳見「表單下載」分頁以獲取格式化表單]</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: INTERACTIVE GUIDE -->
+        <div id="guide" class="tab-content hidden animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <div><h2 class="text-2xl font-bold text-stone-800 serif-font">生活指南與常見問題</h2><p class="text-stone-500 text-sm mt-1">快速查詢停車、裝修、違規處置等重點規定。</p></div>
+                    <div class="flex space-x-2 overflow-x-auto pb-2 md:pb-0">
+                        <button onclick="filterGuide('all', this)" class="guide-filter active px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap bg-rose-700 text-white shadow-sm" data-category="all">全部</button>
+                        <button onclick="filterGuide('parking', this)" class="guide-filter px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap bg-sky-100 text-sky-700 hover:bg-sky-200" data-category="parking">停車</button>
+                        <button onclick="filterGuide('renovation', this)" class="guide-filter px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap bg-orange-100 text-orange-700 hover:bg-orange-200" data-category="renovation">裝修</button>
+                        <button onclick="filterGuide('violation', this)" class="guide-filter px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap bg-red-100 text-red-700 hover:bg-red-200" data-category="violation">違規</button>
+                        <button onclick="filterGuide('admin', this)" class="guide-filter px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap bg-emerald-100 text-emerald-700 hover:bg-emerald-200" data-category="admin">行政</button>
+                    </div>
+                </div>
+                <div id="guide-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 4: ORG & FINANCE -->
+        <div id="org-finance" class="tab-content hidden animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Org Chart Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col">
+                    <h2 class="text-xl font-bold text-stone-800 mb-6 border-b pb-2 serif-font">管理委員會組織架構</h2>
+                    <div class="flex flex-col items-center space-y-6 flex-grow justify-center">
+                        <div class="bg-rose-800 text-white px-6 py-3 rounded shadow-lg font-bold w-48 text-center relative group cursor-default hover:scale-105 transition-transform">主任委員 (1名)</div>
+                        <div class="h-6 w-0.5 bg-stone-300"></div>
+                        <div class="flex gap-4 w-full justify-center">
+                            <div class="flex flex-col items-center"><div class="bg-rose-700 text-white px-4 py-2 rounded shadow font-medium w-36 text-center text-sm relative group cursor-default hover:scale-105 transition-transform">副主任委員 (1名)</div></div>
+                            <div class="flex flex-col items-center"><div class="bg-rose-700 text-white px-4 py-2 rounded shadow font-medium w-36 text-center text-sm relative group cursor-default hover:scale-105 transition-transform">財務委員 (1名)</div></div>
+                        </div>
+                        <div class="h-6 w-0.5 bg-stone-300"></div>
+                        <div class="bg-stone-100 border border-stone-300 text-stone-700 px-6 py-3 rounded text-center w-full max-w-sm"><div class="font-bold">管理委員 (4名)</div><div class="text-xs text-stone-500 mt-1">含主委等最多7名，按棟分區選舉</div></div>
+                        <div class="text-xs text-stone-400 bg-stone-50 px-3 py-1 rounded-full border border-stone-200">另設 候補委員 2名</div>
+                    </div>
+                    <!-- Election Info Moved Here (Bottom) -->
+                    <div class="mt-8 bg-rose-50 border border-rose-100 rounded-lg p-4 text-sm text-stone-700">
+                        <h3 class="font-bold text-rose-800 mb-2 flex items-center"><i class="fa-solid fa-check-to-slot mr-2"></i>委員選舉產生方式</h3>
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-start"><span class="bg-rose-200 text-rose-800 text-xs px-2 py-0.5 rounded-full mr-2 mt-0.5 whitespace-nowrap">Step 1</span><p>由區分所有權人及住戶互選管理委員，以棟為單位，各產生一名為原則。</p></div>
+                            <div class="flex items-start"><span class="bg-rose-200 text-rose-800 text-xs px-2 py-0.5 rounded-full mr-2 mt-0.5 whitespace-nowrap">Step 2</span><p>主任委員、副主任委員及財務委員由管理委員互選之。</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finance Chart Card with Detailed Explanation -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                    <h2 class="text-xl font-bold text-stone-800 mb-6 border-b pb-2 serif-font">經費運用分配</h2>
+                    <div class="chart-wrapper mb-6"><canvas id="financeChart"></canvas></div>
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-stone-700 text-sm mb-2 border-b border-stone-100 pb-1">詳細說明 (依據規約第十一條)：</h3>
+                        <div class="flex items-start text-sm"><div class="w-3 h-3 rounded-full bg-[#be123c] mt-1.5 mr-3 flex-shrink-0"></div><div><span class="font-bold text-stone-800">管理服務人報酬</span><p class="text-xs text-stone-500">委任或僱用管理服務人(如保全、清潔人員、行政人員)之薪資報酬。</p></div></div>
+                        <div class="flex items-start text-sm"><div class="w-3 h-3 rounded-full bg-[#e11d48] mt-1.5 mr-3 flex-shrink-0"></div><div><span class="font-bold text-stone-800">共用部分維護修繕</span><p class="text-xs text-stone-500">共用部分(如電梯、機電、消防、弱電、建築本體)之管理、維護費用或使用償金。</p></div></div>
+                        <div class="flex items-start text-sm"><div class="w-3 h-3 rounded-full bg-[#f43f5e] mt-1.5 mr-3 flex-shrink-0"></div><div><span class="font-bold text-stone-800">保險費</span><p class="text-xs text-stone-500">有關共用部分之火災保險費、公共意外責任保險及其他財產保險費。</p></div></div>
+                        <div class="flex items-start text-sm"><div class="w-3 h-3 rounded-full bg-[#fb7185] mt-1.5 mr-3 flex-shrink-0"></div><div><span class="font-bold text-stone-800">辦公行政雜支</span><p class="text-xs text-stone-500">管理組織之辦公費、電話費、水電費、文具用品及其他行政事務費。</p></div></div>
+                        <div class="flex items-start text-sm"><div class="w-3 h-3 rounded-full bg-[#fda4af] mt-1.5 mr-3 flex-shrink-0"></div><div><span class="font-bold text-stone-800">稅捐</span><p class="text-xs text-stone-500">社區相關稅捐及其他徵收之税賦。</p></div></div>
+                        <div class="flex items-start text-sm"><div class="w-3 h-3 rounded-full bg-[#ffe4e6] mt-1.5 mr-3 flex-shrink-0 border border-stone-200"></div><div><span class="font-bold text-stone-800">專業顧問諮詢</span><p class="text-xs text-stone-500">因管理事務洽詢律師、建築師等專業顧問之諮詢費用。</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: MEETING MINUTES VIEW -->
+        <div id="meetings" class="tab-content hidden animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Sidebar (Years) -->
+                <aside class="w-full lg:w-48 flex-shrink-0">
+                    <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-4 sticky top-24">
+                        <h3 class="font-bold text-stone-800 mb-4 px-2">年度選擇</h3>
+                        <nav class="space-y-1">
+                            <button onclick="switchMeetingYear('114', this)" class="year-btn active w-full text-left px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 rounded-r transition">114年度</button>
+                            <button onclick="switchMeetingYear('113', this)" class="year-btn w-full text-left px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 rounded-r transition">113年度</button>
+                        </nav>
+                    </div>
+                </aside>
+
+                <!-- Content -->
+                <div class="flex-grow space-y-8">
+                    <!-- YEAR 114 -->
+                    <div id="year-114" class="year-content animate-fade-in">
+                        <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 mb-8">
+                            <h2 class="text-2xl font-bold text-rose-800 mb-6 border-b pb-4 serif-font">
+                                <i class="fa-solid fa-flag-checkered mr-2"></i>114年度 管委會與區權會 年度總整理
+                            </h2>
+                            <div class="space-y-8 text-stone-700">
+                                <div>
+                                    <h3 class="text-lg font-bold text-stone-800 mb-3"><i class="fa-solid fa-users mr-2 text-rose-600"></i>年度管理委員會組成</h3>
+                                    <div class="bg-stone-50 p-4 rounded-lg text-sm grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        <div class="font-medium">主任委員：周淑婉 (184-2F)</div>
+                                        <div class="font-medium">財務委員：余孟良 (186-6F)</div>
+                                        <div class="font-medium">監察委員：林佳錡 (184-5F)</div>
+                                        <div>委員：歐念緹、朱寬宇、陳天德、王惠安</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-stone-800 mb-3"><i class="fa-solid fa-gavel mr-2 text-rose-600"></i>年度重大決策與討論</h3>
+                                    <ul class="list-none space-y-4">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-check-circle text-rose-600 mt-1 mr-2"></i>
+                                            <div>
+                                                <span class="font-bold text-stone-800">保全體制改革：</span>
+                                                <p class="text-sm text-stone-600 mt-1">因應基本工資調漲，本年度(113/11-114/10)暫維持現有早班行政+夜班保全模式。自114年11月1日起撤除夜班哨，全面改採「影音門衛」系統與電子門禁，預計年省80萬元。新任保全組長黃仲彬於7月到任。</p>
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-check-circle text-rose-600 mt-1 mr-2"></i>
+                                            <div>
+                                                <span class="font-bold text-stone-800">重大修繕與安全提升：</span>
+                                                <p class="text-sm text-stone-600 mt-1">完成震災後公設修繕(福岡工程)。改善中庭及花台排水問題。1樓戶外地板施作防滑塗層及加裝樓梯扶手。針對184號3樓/4樓雨水倒灌問題，已拉設明管解決。緊急發電機進行零件更換保養。</p>
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-check-circle text-rose-600 mt-1 mr-2"></i>
+                                            <div>
+                                                <span class="font-bold text-stone-800">住戶權益與規約：</span>
+                                                <p class="text-sm text-stone-600 mt-1">研擬「裝修施工破壞公設罰則草案」，將提送區權人會議決議。決議重新製作壓克力材質告示牌，並明確標示「房屋買賣不含車位」。處理184號3樓因公共排水管回流造成之財損，成功爭取保險理賠。</p>
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-check-circle text-rose-600 mt-1 mr-2"></i>
+                                            <div>
+                                                <span class="font-bold text-stone-800">未來展望 - 危老重建：</span>
+                                                <p class="text-sm text-stone-600 mt-1">鑑於屋齡已31年且震後結構疑慮，已舉辦重建說明會。年底區權會將優先徵詢住戶重建意願，再進一步討論合建事宜。</p>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+                            <h2 class="text-xl font-bold text-stone-800 mb-6 border-b pb-2 serif-font">會議檔案列表</h2>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group">
+                                    <div class="flex items-center">
+                                        <i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i>
+                                        <div>
+                                            <p class="font-medium text-stone-800 text-sm">114年度管委會_第6次例會_會議記錄(主委修正版)</p>
+                                            <p class="text-xs text-stone-500">日期：114.11.07</p>
+                                        </div>
+                                    </div>
+                                    <a href="114年度管委會_第6次例會_會議記錄(主委修正版).pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group">
+                                    <div class="flex items-center">
+                                        <i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i>
+                                        <div>
+                                            <p class="font-medium text-stone-800 text-sm">114年度管委會_第5次例會_會議記錄(主委修正版)</p>
+                                            <p class="text-xs text-stone-500">日期：114.10.03</p>
+                                        </div>
+                                    </div>
+                                    <a href="114年度管委會_第5次例會_會議記錄(主委修正版).pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group">
+                                    <div class="flex items-center">
+                                        <i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i>
+                                        <div>
+                                            <p class="font-medium text-stone-800 text-sm">114年度管委會_第4次例會_會議記錄(主委版)</p>
+                                            <p class="text-xs text-stone-500">日期：114.08.07</p>
+                                        </div>
+                                    </div>
+                                    <a href="114年度管委會_第4次例會_會議記錄(主委版).pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group">
+                                    <div class="flex items-center">
+                                        <i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i>
+                                        <div>
+                                            <p class="font-medium text-stone-800 text-sm">114年度管委會_第3次例會_會議記錄(主委簽核版)</p>
+                                            <p class="text-xs text-stone-500">日期：114.05.29</p>
+                                        </div>
+                                    </div>
+                                    <a href="114年度管委會_第3次例會_會議記錄(主委簽核版).pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group">
+                                    <div class="flex items-center">
+                                        <i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i>
+                                        <div>
+                                            <p class="font-medium text-stone-800 text-sm">114年度管委會_第2次例會_會議記錄(主委簽核版)</p>
+                                            <p class="text-xs text-stone-500">日期：114.03.21</p>
+                                        </div>
+                                    </div>
+                                    <a href="114年度管委會_第2次例會_會議記錄(主委簽核版).pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group">
+                                    <div class="flex items-center">
+                                        <i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i>
+                                        <div>
+                                            <p class="font-medium text-stone-800 text-sm">114年度管委會_第1次例會_會議記錄</p>
+                                            <p class="text-xs text-stone-500">日期：113.12.16</p>
+                                        </div>
+                                    </div>
+                                    <a href="114年度管委會_第1次例會_會議記錄.pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- YEAR 113 -->
+                    <div id="year-113" class="year-content hidden animate-fade-in">
+                        <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 mb-8">
+                            <h2 class="text-2xl font-bold text-rose-800 mb-6 border-b pb-4 serif-font"><i class="fa-solid fa-flag-checkered mr-2"></i>113年度 管委會與區權會 年度總整理</h2>
+                            <div class="space-y-8 text-stone-700">
+                                <div><h3 class="text-lg font-bold text-stone-800 mb-3"><i class="fa-solid fa-users mr-2 text-rose-600"></i>年度管理委員會組成</h3><div class="bg-stone-50 p-4 rounded-lg text-sm grid grid-cols-1 md:grid-cols-2 gap-2"><div class="text-stone-500 italic">資料整理中...</div></div></div>
+                                <div><h3 class="text-lg font-bold text-stone-800 mb-3"><i class="fa-solid fa-gavel mr-2 text-rose-600"></i>年度重大決策</h3><div class="bg-stone-50 p-4 rounded-lg text-sm"><p class="text-stone-500 italic">請參閱下方會議記錄檔案以獲取詳細資訊。</p></div></div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200"><h2 class="text-xl font-bold text-stone-800 mb-6 border-b pb-2 serif-font">會議檔案列表</h2><div class="space-y-3"><div class="flex items-center justify-between p-3 bg-stone-50 rounded-lg hover:bg-stone-100 transition group"><div class="flex items-center"><i class="fa-regular fa-file-pdf text-red-500 text-xl mr-3"></i><div><p class="font-medium text-stone-800 text-sm">113年度區權會_會議紀錄(主委訂正版)</p><p class="text-xs text-stone-500">日期：113.12.11</p></div></div><a href="113年度區權會_會議紀錄(主委訂正版)113.1211.pdf" download class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded hover:bg-rose-100 cursor-pointer">下載</a></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 5: FORMS (Verbatim & Redesigned) -->
+        <div id="forms" class="tab-content hidden animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <!-- Forms content omitted, same as previous -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 min-h-[500px]">
+                <h2 class="text-2xl font-bold text-stone-800 mb-6 serif-font">文件表單下載</h2>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="w-full md:w-1/4 space-y-2">
+                        <button onclick="showForm('f-parking', this)" class="form-btn active w-full text-left px-4 py-3 rounded-lg text-sm font-medium bg-stone-100 text-rose-800 border-l-4 border-rose-800 transition">停車場契約書</button>
+                        <button onclick="showForm('f-proxy', this)" class="form-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium hover:bg-stone-50 text-stone-600 border-l-4 border-transparent transition">會議委託書</button>
+                        <button onclick="showForm('f-owner', this)" class="form-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium hover:bg-stone-50 text-stone-600 border-l-4 border-transparent transition">資格申報書</button>
+                        <button onclick="showForm('f-rent', this)" class="form-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium hover:bg-stone-50 text-stone-600 border-l-4 border-transparent transition">租賃切結書</button>
+                    </div>
+                    <div class="w-full md:w-3/4 bg-stone-50 border border-stone-200 rounded-xl p-8 overflow-x-auto" id="form-display">
+                        <!-- Forms 1-4 omitted, existing content maintained -->
+                        <div id="f-parking" class="form-content paper-sheet p-8 max-w-[800px] mx-auto">
+                            <h3 class="text-xl font-bold text-center mb-6 serif-font">附件二 蘭雅新城(丁基地)社區停車場使用契約書</h3>
+                            <div class="space-y-4 text-sm leading-7 text-stone-800 text-justify">
+                                <p>蘭雅新城管理委員會(以下簡稱「甲方」)依區分所有權人會議之決議，對區分所有權人或住戶 (以下簡稱「乙方」)設定本新城停車空間之約定專用權。使用約定專用部分時，乙方應遵守下列規定之事項，如有違反之情況，甲方得終止本契約：</p>
+                                <p>(一) 遵守甲方另定之停車場管理規則。</p>
+                                <p>(二) 按甲方規定繳交使用償金。</p>
+                                <p>(三) 擄實向甲方提供戶籍和車籍資料以供驗證。</p>
+                                <p>(四) 乙方產權轉讓或搬遷，自動解約，並交回遙控器。</p>
+                                <p class="mt-8">契約有效期限爲 <input type="text" class="form-input-line w-16 text-center"> 年自簽約之日起生效至 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日止。</p>
+                                <div class="grid grid-cols-2 gap-8 mt-12 pt-8 border-t border-stone-200">
+                                    <div class="space-y-4">
+                                        <p class="font-bold text-lg mb-4">立契約書人</p>
+                                        <p><strong>甲方 ：</strong>蘭雅新城(丁基地)社區管理委員會</p>
+                                        <div class="flex items-center"><span class="whitespace-nowrap">代表人 ：主任委員</span><input type="text" class="form-input-line w-full ml-2"> (簽章)</div>
+                                        <div class="flex items-center"><span class="whitespace-nowrap">住址 ：</span><input type="text" class="form-input-line w-full ml-2"></div>
+                                    </div>
+                                    <div class="space-y-4 mt-10">
+                                        <div class="flex items-center"><span class="whitespace-nowrap">乙方 ：</span><input type="text" class="form-input-line w-full ml-2"> (簽章)</div>
+                                        <div class="flex items-center"><span class="whitespace-nowrap">身份證字號 ：</span><input type="text" class="form-input-line w-full ml-2"></div>
+                                        <div class="flex items-center"><span class="whitespace-nowrap">住址 ：</span><input type="text" class="form-input-line w-full ml-2"></div>
+                                    </div>
+                                </div>
+                                <div class="text-right mt-12"><p>中華民國 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日</p></div>
+                            </div>
+                        </div>
+                        <div id="f-proxy" class="form-content paper-sheet p-8 max-w-[800px] mx-auto hidden">
+                            <h3 class="text-xl font-bold text-center mb-2 serif-font">附件三 會議出席委託書</h3>
+                            <h4 class="text-lg font-bold mb-6 mt-4">致 蘭雅新城(丁基地)社區區分所有權人會議</h4>
+                            <div class="space-y-6 text-sm leading-7 text-stone-800 text-justify">
+                                <p>有關本新城預定於 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日 <input type="text" class="form-input-line w-12 text-center"> 時舉行之區分所有權人會議，本人謹委託 <input type="text" class="form-input-line w-32 text-center"> 先生(女士)出席區分所有權人會議，並於區分所有會議中行使各項本人應有之權利。</p>
+                                <div class="mt-8 space-y-4">
+                                    <div class="flex flex-col"><label class="mb-1 font-bold">區分所有權標的物標示(門牌地址)：</label><input type="text" class="form-input-line w-full"></div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                                        <div class="space-y-4"><div class="flex items-center"><span class="whitespace-nowrap font-bold">委託人(區分所有權人)姓名 ：</span><input type="text" class="form-input-line w-full ml-2"></div><div class="text-right text-xs text-stone-500">(簽章)</div></div>
+                                        <div class="space-y-4"><div class="flex items-center"><span class="whitespace-nowrap font-bold">代理人 姓名 ：</span><input type="text" class="form-input-line w-full ml-2"></div><div class="text-right text-xs text-stone-500">(簽章)</div><div class="flex items-center"><span class="whitespace-nowrap font-bold">代理人地址 ：</span><input type="text" class="form-input-line w-full ml-2"></div></div>
+                                    </div>
+                                </div>
+                                <div class="text-right mt-12"><p>中華民國 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日</p></div>
+                            </div>
+                        </div>
+                        <div id="f-owner" class="form-content paper-sheet p-8 max-w-[800px] mx-auto hidden">
+                            <h3 class="text-xl font-bold text-center mb-2 serif-font">附件四 區分所有權人資格申報書</h3>
+                            <h4 class="text-lg font-bold mb-6 mt-4">致 蘭雅新城(丁基地)社區區分所有權人會議</h4>
+                            <div class="space-y-6 text-sm leading-7 text-stone-800">
+                                <p>茲申報有關取得及喪失「蘭雅新城」(丁基地)社區區分所有權，資料如下：</p>
+                                <div class="space-y-6 mt-6 p-4 border border-stone-200 rounded">
+                                    <div class="flex flex-col"><label class="mb-1 font-bold">區分所有權標的物標示(門牌地址)：</label><input type="text" class="form-input-line w-full"></div>
+                                    <div class="flex items-center"><span class="whitespace-nowrap font-bold w-48">取得區分所有權者 姓名 ：</span><input type="text" class="form-input-line w-full"></div>
+                                    <div class="flex items-center"><span class="whitespace-nowrap font-bold w-48">喪失區分所有權者 姓名 ：</span><input type="text" class="form-input-line w-full"></div>
+                                    <div class="flex items-center"><span class="whitespace-nowrap font-bold w-48">地址(將遷往地址) ：</span><input type="text" class="form-input-line w-full"></div>
+                                    <div class="flex items-center"><span class="whitespace-nowrap font-bold w-48">區分所有權變動日期 ：</span><span>中華民國 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日</span></div>
+                                </div>
+                                <div class="flex justify-end mt-12"><div class="w-1/2"><div class="flex items-center"><span class="whitespace-nowrap font-bold">取得人 ：</span><input type="text" class="form-input-line w-full ml-2"> (簽章)</div></div></div>
+                                <div class="text-right mt-8"><p>中華民國 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日</p></div>
+                            </div>
+                        </div>
+                        <div id="f-rent" class="form-content paper-sheet p-8 max-w-[800px] mx-auto hidden">
+                            <h3 class="text-xl font-bold text-center mb-6 serif-font">附件五 租賃(或使用)契約書及切結書</h3>
+                            <div class="space-y-8 text-sm leading-7 text-stone-800 text-justify">
+                                <div class="p-4 bg-stone-50 border border-stone-200 rounded"><p class="font-bold mb-2">ＯＯ條</p><p>承租人(或使用人)使用標的物件時，應確實遵守「蘭雅新城(丁基地)社區住戶公約」之規定。</p><p>承租人(或使用人)違反前項規定時，出租人得終止本契約。</p></div>
+                                <div><h4 class="text-lg font-bold text-center mb-4 border-t border-stone-300 pt-8">切結書</h4><p>本人向 <input type="text" class="form-input-line w-48 text-center"> (出租人或貸與人)承租(或借用)蘭雅新城 <input type="text" class="form-input-line w-16 text-center"> 路 <input type="text" class="form-input-line w-16 text-center"> 巷 <input type="text" class="form-input-line w-16 text-center"> 號 <input type="text" class="form-input-line w-16 text-center"> 樓，承諾同意將確實遵守「蘭雅新城(丁基地)社區住戶公約」之規定事項。</p></div>
+                                <div class="mt-8"><p class="font-bold mb-4">此致</p><p class="font-bold text-lg ml-8">蘭雅新城(丁基地)管理委員會</p></div>
+                                <div class="flex justify-end mt-12"><div class="w-2/3 space-y-4"><div class="flex items-center"><span class="whitespace-nowrap font-bold w-32 text-right">立切結書人 ：</span><input type="text" class="form-input-line w-full ml-2"> (簽章)</div><div class="flex items-center"><span class="whitespace-nowrap font-bold w-32 text-right">身份證字號 ：</span><input type="text" class="form-input-line w-full ml-2"></div><div class="flex items-center"><span class="whitespace-nowrap font-bold w-32 text-right">地　　　址 ：</span><input type="text" class="form-input-line w-full ml-2"></div></div></div>
+                                <div class="text-right mt-12"><p>中華民國 <input type="text" class="form-input-line w-16 text-center"> 年 <input type="text" class="form-input-line w-12 text-center"> 月 <input type="text" class="form-input-line w-12 text-center"> 日</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-stone-500 text-sm">
+            <p>&copy; 蘭雅新城(丁基地)社區管理委員會</p>
+            <p class="mt-1 text-xs">規約最近修訂日期：民國108年6月15日</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Data ---
+        // Enhanced Data based on Bylaws extraction
+        const guideData = [
+            // Parking (Sky Blue)
+            { id: 'parking', title: '停車位使用', content: '地下室停車空間屬約定專用，使用者須繳交償金並遵守管理規則。', icon: 'fa-square-parking', color: 'bg-sky-50 text-sky-700' },
+            { id: 'parking', title: '租約終止', content: '若產權移轉或搬遷，停車位合約將自動解除，並需交回遙控器。', icon: 'fa-file-circle-xmark', color: 'bg-sky-50 text-sky-700' },
+            
+            // Renovation & Exterior (Orange)
+            { id: 'renovation', title: '外觀維持', content: '外牆面、樓頂平臺屬共用部分。非經決議不得懸掛廣告物或變更構造、顏色。', icon: 'fa-paint-roller', color: 'bg-orange-50 text-orange-700' },
+            { id: 'renovation', title: '室內裝修', content: '應依使用執照用途使用。不得損害建築主要構造或妨害環境品質。', icon: 'fa-hammer', color: 'bg-orange-50 text-orange-700' },
+            { id: 'renovation', title: '結構安全', content: '專有部分之使用不得損害建築物主要構造，以維護大樓安全。', icon: 'fa-shield-halved', color: 'bg-orange-50 text-orange-700' },
+
+            // Violation (Red)
+            { id: 'violation', title: '梯間走廊', content: '共同走廊、樓梯間應保持暢通，不得堆放雜物或鞋櫃，以免影響逃生安全。', icon: 'fa-person-walking-arrow-right', color: 'bg-red-50 text-red-700' },
+            { id: 'violation', title: '居家安寧', content: '禁止製造噪音、空氣污染（如烤肉煙霧）、賭博等妨害公共安寧與衛生之行為。', icon: 'fa-volume-xmark', color: 'bg-red-50 text-red-700' },
+            { id: 'violation', title: '欠繳費用', content: '積欠費用經強制執行再度積欠達房價1%者，得訴請法院強制遷離。', icon: 'fa-gavel', color: 'bg-red-50 text-red-700' },
+
+            // Admin (Emerald Green)
+            { id: 'admin', title: '維修配合', content: '若管委會需進入專有部分進行共用管線修繕（如漏水），住戶不得拒絕。', icon: 'fa-screwdriver-wrench', color: 'bg-emerald-50 text-emerald-700' },
+            { id: 'admin', title: '管理費繳納', content: '應按時繳納。遲延繳納可加收利息；積欠過多恐面臨法院強制遷離處分。', icon: 'fa-coins', color: 'bg-emerald-50 text-emerald-700' },
+            { id: 'admin', title: '會議參與', content: '區權人會議每戶一票。若無法出席，可出具委託書委託他人代理（需使用附件三格式）。', icon: 'fa-users-rectangle', color: 'bg-emerald-50 text-emerald-700' },
+        ];
+
+        // Style mapping for filter buttons
+        const categoryStyles = {
+            'all': { active: 'bg-rose-700 text-white shadow-sm', inactive: 'bg-stone-100 text-stone-600 hover:bg-stone-200' },
+            'parking': { active: 'bg-sky-600 text-white shadow-sm', inactive: 'bg-sky-100 text-sky-700 hover:bg-sky-200' },
+            'renovation': { active: 'bg-orange-600 text-white shadow-sm', inactive: 'bg-orange-100 text-orange-700 hover:bg-orange-200' },
+            'violation': { active: 'bg-red-600 text-white shadow-sm', inactive: 'bg-red-100 text-red-700 hover:bg-red-200' },
+            'admin': { active: 'bg-emerald-600 text-white shadow-sm', inactive: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' }
+        };
+
+        // --- Logic ---
+        function switchTab(tabId, btnElement) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Show target
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Render specific components if needed
+            if(tabId === 'org-finance') renderChart();
+            if(tabId === 'guide') {
+                renderGuide('all');
+                // Reset filter buttons visually - set "All" as active by default
+                updateFilterButtons('all');
+            }
+
+            // Update Nav Visuals
+            updateNavVisuals(tabId);
+            
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Scroll top
+            window.scrollTo(0,0);
+        }
+
+        function updateNavVisuals(activeId) {
+            // Reset all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active', 'text-rose-800', 'border-rose-800');
+                link.classList.add('text-stone-500');
+                // Check if onclick contains the activeId
+                if(link.getAttribute('onclick').includes(`'${activeId}'`)) {
+                    link.classList.add('active', 'text-rose-800');
+                    link.classList.remove('text-stone-500');
+                }
+            });
+            
+            // Update Mobile links
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.classList.remove('bg-rose-50', 'text-rose-800');
+                 if(link.getAttribute('onclick').includes(`'${activeId}'`)) {
+                    link.classList.add('bg-rose-50', 'text-rose-800');
+                }
+            });
+        }
+
+        // Switch Meeting Year Logic
+        function switchMeetingYear(year, btnElement) {
+            // Hide all year contents
+            document.querySelectorAll('.year-content').forEach(el => el.classList.add('hidden'));
+            // Show target year content
+            document.getElementById(`year-${year}`).classList.remove('hidden');
+            
+            // Update buttons visual state
+            document.querySelectorAll('.year-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-rose-50', 'text-rose-800', 'border-rose-800');
+                btn.classList.add('text-stone-600', 'border-transparent');
+            });
+            if (btnElement) {
+                btnElement.classList.add('active', 'bg-rose-50', 'text-rose-800', 'border-rose-800');
+                btnElement.classList.remove('text-stone-600', 'border-transparent');
+            }
+        }
+
+        // Guide Filter
+        function filterGuide(category, btn) {
+            renderGuide(category);
+            updateFilterButtons(category);
+        }
+
+        function updateFilterButtons(activeCategory) {
+            document.querySelectorAll('.guide-filter').forEach(b => {
+                const cat = b.getAttribute('data-category');
+                const styles = categoryStyles[cat];
+                
+                // Remove all possible classes to ensure clean slate
+                b.className = 'guide-filter px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap';
+                
+                if (cat === activeCategory) {
+                    b.className += ' active ' + styles.active;
+                } else {
+                    b.className += ' ' + styles.inactive;
+                }
+            });
+        }
+
+        function renderGuide(filter) {
+            const grid = document.getElementById('guide-grid');
+            grid.innerHTML = '';
+            const filtered = filter === 'all' ? guideData : guideData.filter(d => d.id === filter);
+            
+            filtered.forEach(item => {
+                grid.innerHTML += `
+                    <div class="bg-white p-6 rounded-xl border border-stone-200 hover:bg-stone-50 hover:shadow-md transition">
+                        <div class="flex items-center mb-3">
+                            <div class="p-2 rounded-lg ${item.color} mr-3"><i class="fa-solid ${item.icon}"></i></div>
+                            <h3 class="font-bold text-stone-800">${item.title}</h3>
+                        </div>
+                        <p class="text-sm text-stone-600 leading-relaxed">${item.content}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // Forms Toggle
+        function showForm(formId, btn) {
+            document.querySelectorAll('.form-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(formId).classList.remove('hidden');
+            
+            document.querySelectorAll('.form-btn').forEach(b => {
+                b.className = 'form-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium hover:bg-stone-50 text-stone-600 border-l-4 border-transparent transition';
+            });
+            btn.className = 'form-btn active w-full text-left px-4 py-3 rounded-lg text-sm font-medium bg-stone-100 text-rose-800 border-l-4 border-rose-800 transition';
+        }
+
+        // UPDATED: Smooth Scroll function to handle fixed header offset
+        function smoothScroll(e, targetId) {
+            e.preventDefault();
+            const target = document.getElementById(targetId);
+            if (target) {
+                // Get header height plus some padding
+                const headerOffset = 100;
+                const elementPosition = target.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+        }
+
+        // Chart
+        let chartInstance = null;
+        function renderChart() {
+            if(chartInstance) return;
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['管理服務費', '修繕維護', '保險費', '行政雜支', '稅捐', '顧問費'],
+                    datasets: [{
+                        data: [40, 25, 10, 15, 5, 5],
+                        backgroundColor: [
+                            '#be123c', // Rose 700
+                            '#e11d48', // Rose 600
+                            '#f43f5e', // Rose 500
+                            '#fb7185', // Rose 400
+                            '#fda4af', // Rose 300
+                            '#ffe4e6'  // Rose 100
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    family: "'Noto Sans TC', sans-serif"
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Init
+        window.onload = function() {
+            // Default load
+            switchTab('dashboard', document.querySelector('.nav-link.active'));
+        };
+    </script>
+</body>
+</html>
